@@ -19,6 +19,7 @@ import { useRouter } from "next/router";
 import Spinner from "components/widgets/spinner";
 import useReportTypes from "lib/hooks/reportTypes";
 import i18n from "i18n";
+import { toLocalIsoDate } from "lib/utils";
 
 export function currentExcelEndpoint() {
   const subdomain = getSubDomain() || BACKEND_DOMAIN;
@@ -71,6 +72,12 @@ const ExcelFilter: React.FC<ExcelFilterProp> = ({ action, reportType }) => {
       method="GET"
       action={url}
     >
+      <input
+        type="hidden"
+        name="fromDay"
+        value={toLocalIsoDate(fromDate) || ""}
+      />
+      <input type="hidden" name="toDay" value={toLocalIsoDate(toDate) || ""} />
       <input
         type="hidden"
         name="fromDate"
