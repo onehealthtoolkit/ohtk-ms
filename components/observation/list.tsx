@@ -206,7 +206,10 @@ const ObservationList = () => {
     );
     return (
       <div className="flex space-x-2 ml-2">
-        <form method="GET" action={`${currentExcelEndpoint()}observation`}>
+        <form
+          method="GET"
+          action={`${currentExcelEndpoint()}/excels/observation`}
+        >
           <input
             type="hidden"
             name="definitionId"
