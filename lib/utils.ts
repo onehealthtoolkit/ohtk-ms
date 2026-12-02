@@ -12,6 +12,31 @@ export function toLocalIsoDate(date?: Date | null): string | undefined {
   return `${year}-${month}-${day}`;
 }
 
+// Inclusive upper bound for a picked local calendar day.
+//
+// Date pickers yield local midnight, and a DateTime `*_Lte` of that instant
+// drops the rest of the day. The bound is one millisecond before the next
+// local midnight, which is an exclusive end of this local day. `setHours(23,
+// 59, 59, 999)` is the first 23:59 when clocks fall back, so it drops the
+// repeated hour. The next local midnight is after both occurrences.
+// GraphQL exposes `*_Lte` and not `*_Lt`, so the exclusive midnight is sent
+// as the previous millisecond. Returns a copy; `date` is not modified.
+export function endOfLocalDay(date?: Date | null): Date | undefined {
+  if (!date) {
+    return undefined;
+  }
+  const nextMidnight = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + 1,
+    0,
+    0,
+    0,
+    0
+  );
+  return new Date(nextMidnight.getTime() - 1);
+}
+
 export function isoStringToDate(
   isoString: string | undefined | null
 ): Date | undefined {

@@ -11,6 +11,7 @@ import Paginate from "components/widgets/table/paginate";
 import { formatDateTime } from "lib/datetime";
 import Filter from "components/widgets/filter";
 import { isoStringToDate } from "lib/utils";
+import { observationExcelDays } from "./excelQuery";
 import { ParsedUrlQuery } from "querystring";
 import useUrlParams from "lib/hooks/urlParams/useUrlParams";
 import {
@@ -199,14 +200,23 @@ const ObservationList = () => {
   };
 
   const exportExcel = () => {
+    const days = observationExcelDays(
+      viewModel.filter.fromDate,
+      viewModel.filter.throughDate
+    );
     return (
       <div className="flex space-x-2 ml-2">
-        <form method="GET" action={`${currentExcelEndpoint()}observation`}>
+        <form
+          method="GET"
+          action={`${currentExcelEndpoint()}/excels/observation`}
+        >
           <input
             type="hidden"
             name="definitionId"
             value={viewModel.filter.definitionId}
           ></input>
+          <input type="hidden" name="fromDay" value={days.fromDay}></input>
+          <input type="hidden" name="toDay" value={days.toDay}></input>
           <input
             type="hidden"
             name="fromDate"

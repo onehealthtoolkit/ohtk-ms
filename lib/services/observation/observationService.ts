@@ -1,5 +1,6 @@
 import type { LegacyApolloClient } from "lib/services/apolloClient";
 import { GetResult, IService, QueryResult } from "lib/services/interface";
+import { endOfLocalDay } from "lib/utils";
 import {
   ObservationSubject,
   ObservationSubjectDetail,
@@ -63,7 +64,7 @@ export class ObservationService implements IObservationService {
         offset: offset,
         definitionId: filter.definitionId,
         fromDate: filter.fromDate,
-        throughDate: filter.throughDate,
+        throughDate: endOfLocalDay(filter.throughDate),
         q: filter.q,
       },
       fetchPolicy: force ? "network-only" : "cache-first",
