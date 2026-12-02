@@ -1,4 +1,5 @@
 import type { LegacyApolloClient } from "lib/services/apolloClient";
+import { endOfLocalDay } from "lib/utils";
 import {
   UsersDocument,
   UserCreateDocument,
@@ -107,8 +108,7 @@ export class UserService implements IUserService {
     throughDate?: Date,
     force?: boolean
   ) {
-    const throughEndOfDay = throughDate ? new Date(throughDate) : undefined;
-    throughEndOfDay?.setHours(23, 59, 59, 999);
+    const throughEndOfDay = endOfLocalDay(throughDate);
 
     this.fetchUsersQuery = {
       ...this.fetchUsersQuery,

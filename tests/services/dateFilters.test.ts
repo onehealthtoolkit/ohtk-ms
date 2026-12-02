@@ -22,15 +22,26 @@ function variablesOf(query: jest.Mock) {
 const localMidnight = (year: number, monthIndex: number, day: number) =>
   new Date(year, monthIndex, day, 0, 0, 0, 0);
 
+function nextLocalMidnight(picked: Date) {
+  return new Date(
+    picked.getFullYear(),
+    picked.getMonth(),
+    picked.getDate() + 1,
+    0,
+    0,
+    0,
+    0
+  );
+}
+
 function expectEndOfPickedDay(sent: Date, picked: Date) {
+  const nextMidnight = nextLocalMidnight(picked);
   expect(sent).not.toBe(picked);
+  expect(sent.getTime()).toBe(nextMidnight.getTime() - 1);
+  expect(sent.getTime()).toBeLessThan(nextMidnight.getTime());
   expect(sent.getFullYear()).toBe(picked.getFullYear());
   expect(sent.getMonth()).toBe(picked.getMonth());
   expect(sent.getDate()).toBe(picked.getDate());
-  expect(sent.getHours()).toBe(23);
-  expect(sent.getMinutes()).toBe(59);
-  expect(sent.getSeconds()).toBe(59);
-  expect(sent.getMilliseconds()).toBe(999);
   const noon = new Date(
     picked.getFullYear(),
     picked.getMonth(),
@@ -60,6 +71,7 @@ describe("local-day date filters", () => {
     expect(end).toBeDefined();
     expect(picked.getTime()).toBe(original);
     expectEndOfPickedDay(end!, picked);
+    expect(end!.getTime()).toBe(nextLocalMidnight(picked).getTime() - 1);
 
     const afternoon = new Date(2026, 10, 30, 15, 30, 0, 0);
     expect(endOfLocalDay(afternoon)!.getHours()).toBe(23);
@@ -208,6 +220,50 @@ describe("local-day date filters", () => {
       );
     }
     expect(output).toContain("3 passed, 3 total");
+    expect(output).not.toContain("skipped");
+  }, 180000);
+
+  it("checks a midnight fall-back in an America/Santiago process", () => {
+    const probe = new Date(2026, 3, 4, 23, 30, 0, 0);
+    const repeated = new Date(
+      new Date(2026, 3, 5, 0, 0, 0, 0).getTime() - 30 * 60 * 1000
+    );
+    if (
+      probe.getHours() === 23 &&
+      repeated.getHours() === 23 &&
+      repeated.getTime() !== probe.getTime()
+    ) {
+      return;
+    }
+    const result = spawnSync(
+      path.join(process.cwd(), "node_modules", ".bin", "jest"),
+      [
+        "tests/services/dateFilters.santiago.test.ts",
+        "--watchAll=false",
+        "--ci",
+        "--runInBand",
+      ],
+      {
+        cwd: process.cwd(),
+        encoding: "utf8",
+        maxBuffer: 20 * 1024 * 1024,
+        env: {
+          ...process.env,
+          TZ: "America/Santiago",
+          OHTK_DATE_FILTER_TZ_CHILD: "1",
+        },
+      }
+    );
+    const output = `${result.stdout}\n${result.stderr}`.replace(
+      /\u001b\[[0-9;]*m/g,
+      ""
+    );
+    if (result.status !== 0) {
+      throw new Error(
+        `TZ=America/Santiago jest exited ${result.status}\n${output}`
+      );
+    }
+    expect(output).toContain("1 passed, 1 total");
     expect(output).not.toContain("skipped");
   }, 180000);
 });
