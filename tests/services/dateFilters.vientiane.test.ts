@@ -3,6 +3,7 @@ import { ClusterService } from "lib/services/cluster/clusterService";
 import { ObservationService } from "lib/services/observation/observationService";
 import { ReportService } from "lib/services/report/reportService";
 import type { LegacyApolloClient } from "lib/services/apolloClient";
+import { observationExcelDays } from "components/observation/excelQuery";
 import { endOfLocalDay, toLocalIsoDate } from "lib/utils";
 
 /**
@@ -88,6 +89,12 @@ function mockClient(data: unknown) {
     }
 
     expect(endOfLocalDay(through)!.toISOString()).toBe(expectedThrough);
+    expect(observationExcelDays(from, through)).toEqual({
+      fromDay: "2026-11-01",
+      toDay: "2026-11-30",
+    });
+    expect(from.toISOString().slice(0, 10)).toBe("2026-10-31");
+    expect(through.toISOString().slice(0, 10)).toBe("2026-11-29");
     const duringPickedDay = new Date("2026-11-30T10:00:00.000Z");
     expect(duringPickedDay.getTime()).toBeLessThanOrEqual(
       new Date(expectedThrough).getTime()

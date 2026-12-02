@@ -2,6 +2,7 @@ import { CaseService } from "lib/services/case/caseService";
 import { ObservationService } from "lib/services/observation/observationService";
 import { ReportService } from "lib/services/report/reportService";
 import type { LegacyApolloClient } from "lib/services/apolloClient";
+import { observationExcelDays } from "components/observation/excelQuery";
 import { endOfLocalDay } from "lib/utils";
 
 /**
@@ -74,6 +75,10 @@ function mockClient(data: unknown) {
         expect(sent.getTime()).toBeLessThan(nextMidnight.getTime());
       }
       expect(picked.getHours()).toBe(0);
+      expect(observationExcelDays(picked, bound)).toEqual({
+        fromDay: "2026-04-04",
+        toDay: "2026-04-04",
+      });
     });
   }
 );

@@ -5,6 +5,7 @@ import { ClusterService } from "lib/services/cluster/clusterService";
 import { ObservationService } from "lib/services/observation/observationService";
 import { ReportService } from "lib/services/report/reportService";
 import type { LegacyApolloClient } from "lib/services/apolloClient";
+import { observationExcelDays } from "components/observation/excelQuery";
 import { endOfLocalDay, toLocalIsoDate } from "lib/utils";
 
 function mockClient(data: unknown) {
@@ -180,11 +181,20 @@ describe("local-day date filters", () => {
     const variables = variablesOf(query);
     expect(variables.fromDate).toBe(from);
     expectEndOfPickedDay(variables.throughDate, through);
-
-    const exportedTo = endOfLocalDay(through)!.toISOString();
-    expect(exportedTo).toBe(variables.throughDate.toISOString());
-    expect(exportedTo).not.toBe(through.toISOString());
     expect(through.getHours()).toBe(0);
+
+    expect(observationExcelDays(from, through)).toEqual({
+      fromDay: "2026-11-01",
+      toDay: "2026-11-30",
+    });
+    expect(observationExcelDays(undefined, undefined)).toEqual({
+      fromDay: "",
+      toDay: "",
+    });
+    expect(observationExcelDays(from, variables.throughDate)).toEqual({
+      fromDay: "2026-11-01",
+      toDay: "2026-11-30",
+    });
   });
 
   it("checks the UTC+7 shift in an Asia/Vientiane process", () => {

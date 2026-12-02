@@ -10,7 +10,8 @@ import useServices from "lib/services/provider";
 import Paginate from "components/widgets/table/paginate";
 import { formatDateTime } from "lib/datetime";
 import Filter from "components/widgets/filter";
-import { endOfLocalDay, isoStringToDate } from "lib/utils";
+import { isoStringToDate } from "lib/utils";
+import { observationExcelDays } from "./excelQuery";
 import { ParsedUrlQuery } from "querystring";
 import useUrlParams from "lib/hooks/urlParams/useUrlParams";
 import {
@@ -199,6 +200,10 @@ const ObservationList = () => {
   };
 
   const exportExcel = () => {
+    const days = observationExcelDays(
+      viewModel.filter.fromDate,
+      viewModel.filter.throughDate
+    );
     return (
       <div className="flex space-x-2 ml-2">
         <form method="GET" action={`${currentExcelEndpoint()}observation`}>
@@ -207,23 +212,8 @@ const ObservationList = () => {
             name="definitionId"
             value={viewModel.filter.definitionId}
           ></input>
-          <input
-            type="hidden"
-            name="fromDate"
-            value={viewModel.filter.fromDate?.toISOString() || ""}
-          ></input>
-          <input
-            type="hidden"
-            name="toDate"
-            value={
-              endOfLocalDay(viewModel.filter.throughDate)?.toISOString() || ""
-            }
-          ></input>
-          <input
-            type="hidden"
-            name="timezoneOffset"
-            value={new Date().getTimezoneOffset()}
-          ></input>
+          <input type="hidden" name="fromDay" value={days.fromDay}></input>
+          <input type="hidden" name="toDay" value={days.toDay}></input>
           <ExportButton type="submit" isSubmitting={viewModel.isSubmitting} />
         </form>
       </div>
