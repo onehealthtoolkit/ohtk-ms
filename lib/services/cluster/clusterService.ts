@@ -6,6 +6,7 @@ import {
 } from "lib/generated/graphql";
 import { GetResult, IService, QueryResult } from "lib/services/interface";
 import { RiskFilterLevel, RiskLevel } from "lib/services/report/report";
+import { toLocalIsoDate } from "lib/utils";
 import { ClusterLinkedReport, ClusterResult } from "./cluster";
 
 export type ClusterFilterData = {
@@ -59,8 +60,8 @@ export class ClusterService implements IClusterService {
     this.fetchClustersQuery = {
       limit,
       offset,
-      fromDate: dateToGraphqlDate(filter.fromDate),
-      throughDate: dateToGraphqlDate(filter.throughDate),
+      fromDate: toLocalIsoDate(filter.fromDate),
+      throughDate: toLocalIsoDate(filter.throughDate),
       riskLevels:
         filter.riskLevels && filter.riskLevels.length > 0
           ? filter.riskLevels.join(",")
@@ -104,11 +105,6 @@ export class ClusterService implements IClusterService {
     };
   }
 }
-
-const dateToGraphqlDate = (date?: Date): string | undefined => {
-  if (!date) return undefined;
-  return date.toISOString().slice(0, 10);
-};
 
 const metadataFromGraphql = (metadata: unknown): Record<string, unknown> => {
   if (metadata && typeof metadata === "object" && !Array.isArray(metadata)) {

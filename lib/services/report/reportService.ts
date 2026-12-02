@@ -9,7 +9,7 @@ import {
   SetReportRiskValueDocument,
   SubmitIncidentReportDocument,
 } from "lib/generated/graphql";
-import { toLocalIsoDate } from "lib/utils";
+import { endOfLocalDay, toLocalIsoDate } from "lib/utils";
 import {
   Image,
   Report,
@@ -231,7 +231,7 @@ export class ReportService implements IReportService {
       limit: limit,
       offset: offset,
       fromDate: filter.fromDate,
-      throughDate: filter.throughDate,
+      throughDate: endOfLocalDay(filter.throughDate),
       incidentFromDate: toLocalIsoDate(filter.incidentFromDate),
       incidentThroughDate: toLocalIsoDate(filter.incidentThroughDate),
       testFlag: filter.includeTest ? undefined : false,
@@ -297,7 +297,7 @@ export class ReportService implements IReportService {
       limit: limit,
       offset: offset,
       fromDate: filter.fromDate,
-      throughDate: filter.throughDate,
+      throughDate: endOfLocalDay(filter.throughDate),
       testFlag: filter.includeTest ? undefined : false,
     };
     const fetchResult = await this.client.query({

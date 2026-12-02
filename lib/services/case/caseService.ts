@@ -26,7 +26,7 @@ import {
   mapRiskAssessment,
 } from "lib/services/report/reportService";
 import type { FormType } from "lib/opsvForm/models/json";
-import { toLocalIsoDate } from "lib/utils";
+import { endOfLocalDay, toLocalIsoDate } from "lib/utils";
 
 export const CASE_STATUS_FILTERS = [
   { value: "OPEN", label: "Open" },
@@ -245,7 +245,7 @@ export class CaseService implements ICaseService {
       authorities: filter.authorities?.map(a => a.id),
       reportTypes: filter.reportTypes?.map(a => a.id),
       fromDate: filter.fromDate,
-      throughDate: filter.throughDate,
+      throughDate: endOfLocalDay(filter.throughDate),
       incidentFromDate: toLocalIsoDate(filter.incidentFromDate),
       incidentThroughDate: toLocalIsoDate(filter.incidentThroughDate),
       includeChildAuthorities: filter.includeChildAuthorities,

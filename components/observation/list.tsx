@@ -10,7 +10,7 @@ import useServices from "lib/services/provider";
 import Paginate from "components/widgets/table/paginate";
 import { formatDateTime } from "lib/datetime";
 import Filter from "components/widgets/filter";
-import { isoStringToDate } from "lib/utils";
+import { endOfLocalDay, isoStringToDate } from "lib/utils";
 import { ParsedUrlQuery } from "querystring";
 import useUrlParams from "lib/hooks/urlParams/useUrlParams";
 import {
@@ -215,7 +215,9 @@ const ObservationList = () => {
           <input
             type="hidden"
             name="toDate"
-            value={viewModel.filter.throughDate?.toISOString() || ""}
+            value={
+              endOfLocalDay(viewModel.filter.throughDate)?.toISOString() || ""
+            }
           ></input>
           <input
             type="hidden"

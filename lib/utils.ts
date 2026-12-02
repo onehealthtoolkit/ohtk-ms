@@ -12,6 +12,18 @@ export function toLocalIsoDate(date?: Date | null): string | undefined {
   return `${year}-${month}-${day}`;
 }
 
+// Upper bound for a picked calendar day. Date pickers yield local midnight;
+// a DateTime `*_Lte` of that instant drops the rest of the local day.
+// Returns a copy; `date` is not modified.
+export function endOfLocalDay(date?: Date | null): Date | undefined {
+  if (!date) {
+    return undefined;
+  }
+  const end = new Date(date.getTime());
+  end.setHours(23, 59, 59, 999);
+  return end;
+}
+
 export function isoStringToDate(
   isoString: string | undefined | null
 ): Date | undefined {
