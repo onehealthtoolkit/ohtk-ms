@@ -217,6 +217,21 @@ const ObservationList = () => {
           ></input>
           <input type="hidden" name="fromDay" value={days.fromDay}></input>
           <input type="hidden" name="toDay" value={days.toDay}></input>
+          <input
+            type="hidden"
+            name="fromDate"
+            value={viewModel.filter.fromDate?.toISOString() || ""}
+          ></input>
+          <input
+            type="hidden"
+            name="toDate"
+            value={viewModel.filter.throughDate?.toISOString() || ""}
+          ></input>
+          <input
+            type="hidden"
+            name="timezoneOffset"
+            value={new Date().getTimezoneOffset()}
+          ></input>
           <ExportButton type="submit" isSubmitting={viewModel.isSubmitting} />
         </form>
       </div>
